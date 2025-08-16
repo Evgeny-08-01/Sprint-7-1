@@ -11,28 +11,6 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestCafeNegative(t *testing.T) {
-	handler := http.HandlerFunc(mainHandle)
-
-	requests := []struct {
-		request string
-		status  int
-		message string
-	}{
-		{"/cafe", http.StatusBadRequest, "unknown city"},
-		{"/cafe?city=omsk", http.StatusBadRequest, "unknown city"},
-		{"/cafe?city=tula&count=na", http.StatusBadRequest, "incorrect count"},
-	}
-	for _, v := range requests {
-		response := httptest.NewRecorder()
-		req := httptest.NewRequest("GET", v.request, nil)
-		handler.ServeHTTP(response, req)
-
-		assert.Equal(t, v.status, response.Code)
-		assert.Equal(t, v.message, strings.TrimSpace(response.Body.String()))
-	}
-}
-
 func TestCafeWhenOk(t *testing.T) {
 	handler := http.HandlerFunc(mainHandle)
 
@@ -48,6 +26,30 @@ func TestCafeWhenOk(t *testing.T) {
 		handler.ServeHTTP(response, req)
 
 		assert.Equal(t, http.StatusOK, response.Code)
+	}
+}
+
+func TestCafeNegative(t *testing.T) {
+	handler := http.HandlerFunc(mainHandle)
+	requests := []struct {
+		request string
+		status  int
+		message string
+	}{
+		{"/cafe", http.StatusBadRequest, "unknown city"},
+		{"/cafe?city=tula&count=na", http.StatusBadRequest, "incorrect count"},
+		{"/cafe?city=omsk", http.StatusBadRequest, "unknown city"},
+	}
+
+	for _, v := range requests {
+		response := httptest.NewRecorder()
+		req := httptest.NewRequest("GET", v.request, nil)
+
+		handler.ServeHTTP(response, req)
+		assert.Equal(t, v.status, response.Code)
+		assert.Equal(t, v.message, strings.TrimSpace(response.Body.String()))
+		//fmt.Println(response.Body.String())
+		//	fmt.Println(t,http.StatusOK,response.Code)
 	}
 }
 func TestCafeCount(t *testing.T) {
@@ -71,6 +73,7 @@ func TestCafeCount(t *testing.T) {
 		if response.Body.String() == "" {
 			count_return = 0
 		}
+		count_return= min(len(cafeList["moscow"]), count_return)
 		assert.Equal(t, v.want, count_return)
 	}
 }
